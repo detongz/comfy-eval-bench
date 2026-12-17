@@ -111,6 +111,59 @@ class TestEvalMetadataLoggerNode(unittest.TestCase):
         self.assertIn("allocated_vram_mb", metrics)
         self.assertIsNotNone(comfy_eval_nodes.NODE_CLASS_MAPPINGS)
 
+    def test_root_package_exports_comfyui_mappings(self) -> None:
+        import importlib.util
+
+        repo_root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        init_path = os.path.join(repo_root, "__init__.py")
+        spec = importlib.util.spec_from_file_location("comfy_eval_bench_root", init_path)
+        self.assertIsNotNone(spec)
+        assert spec is not None and spec.loader is not None
+        module = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(module)
+
+        self.assertIn("NODE_CLASS_MAPPINGS", module.__all__)
+        self.assertIn("NODE_DISPLAY_NAME_MAPPINGS", module.__all__)
+        self.assertIn("EvalMetadataLogger", module.NODE_CLASS_MAPPINGS)
+        self.assertIn("EvalMetadataLogger", module.NODE_DISPLAY_NAME_MAPPINGS)
+
+    def test_pyproject_comfy_registry_metadata_and_assets(self) -> None:
+        repo_root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        pyproject_path = os.path.join(repo_root, "pyproject.toml")
+        with open(pyproject_path, "r", encoding="utf-8") as fh:
+            text = fh.read()
+
+        for expected in (
+            'name = "comfy-eval-bench"',
+            'version = "0.1.0"',
+            'license = {text = "MIT"}',
+            'Repository = "https://github.com/detongz/comfy-eval-bench"',
+            "[tool.comfy]",
+            'PublisherId = "detongz"',
+            'DisplayName = "Comfy Eval Bench"',
+            'Icon = "https://raw.githubusercontent.com/detongz/comfy-eval-bench/main/docs/assets/icon.svg"',
+        ):
+            self.assertIn(expected, text)
+
+        try:
+            import tomllib  # type: ignore
+        except ImportError:
+            tomllib = None
+        if tomllib is not None:
+            parsed = tomllib.loads(text)
+            self.assertEqual(parsed["project"]["name"], "comfy-eval-bench")
+            self.assertEqual(parsed["project"]["version"], "0.1.0")
+            self.assertEqual(parsed["tool"]["comfy"]["PublisherId"], "detongz")
+
+        for rel_asset in (
+            "docs/assets/icon.svg",
+            "docs/assets/pipeline-architecture.svg",
+            "docs/assets/blind-eval-board-preview.png",
+        ):
+            asset_path = os.path.join(repo_root, rel_asset)
+            self.assertTrue(os.path.isfile(asset_path), "Missing asset: {}".format(rel_asset))
+            self.assertGreater(os.path.getsize(asset_path), 0)
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -5,8 +5,9 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "comfy-eval-bench"
 version = "0.1.0"
-description = "ComfyUI custom node, fixed-seed batch evaluation runner, and local HTML pairwise blind-review board for LoRA & ControlNet workflows."
+description = "ComfyUI custom node (EvalMetadataLogger), fixed-seed batch evaluation runner, and local HTML pairwise blind-review board for LoRA & ControlNet workflows."
 readme = "README.md"
+# Full license text is located in LICENSE
 license = {text = "MIT"}
 authors = [
   {name = "Detong Zhang"}
@@ -14,8 +15,20 @@ authors = [
 requires-python = ">=3.8"
 dependencies = []
 
+[project.urls]
+Repository = "https://github.com/detongz/comfy-eval-bench"
+Homepage = "https://github.com/detongz/comfy-eval-bench"
+Issues = "https://github.com/detongz/comfy-eval-bench/issues"
+License = "https://github.com/detongz/comfy-eval-bench/blob/main/LICENSE"
+
 [project.scripts]
 comfy-eval-bench = "comfy_eval_bench.cli:main"
 
 [tool.setuptools.packages.find]
 include = ["comfy_eval_bench*"]
+
+[tool.comfy]
+PublisherId = "detongz"
+DisplayName = "Comfy Eval Bench"
+Icon = "https://raw.githubusercontent.com/detongz/comfy-eval-bench/main/docs/assets/icon.svg"
+includes = []
