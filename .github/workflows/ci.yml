@@ -1,0 +1,80 @@
+name: CI
+
+on:
+  push:
+    branches: ["main"]
+  pull_request:
+    branches: ["main"]
+
+jobs:
+  test-and-smoke:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python-version: ["3.8", "3.10", "3.12"]
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Python ${{ matrix.python-version }}
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+
+      - name: Run unit tests
+        run: python3 -m unittest discover -s tests -v
+
+      - name: End-to-end CLI --mock smoke test
+        run: |
+          TMPDIR="$(mktemp -d)"
+          python3 -m comfy_eval_bench run \
+            --matrix examples/matrix_openpose_vs_depth.json \
+            --out-dir "$TMPDIR/run" \
+            --mock
+          python3 -m comfy_eval_bench run \
+            --matrix examples/matrix_openpose_vs_depth.json \
+            --out-dir "$TMPDIR/run" \
+            --mock
+          python3 -m comfy_eval_bench board \
+            --manifest "$TMPDIR/run/manifest.jsonl" \
+            --out-html "$TMPDIR/run/blind_eval_board.html"
+          python3 -c "
+          import json, os, sys
+          key_path = os.path.join(sys.argv[1], 'blind_key.json')
+          with open(key_path, 'r', encoding='utf-8') as f:
+              key = json.load(f)
+          votes = {
+              'experiment_name': key['meta']['experiment_name'],
+              'reviewer': 'ci-smoke',
+              'votes': [
+                  {
+                      'pair_id': p['pair_id'],
+                      'case_id': p['case_id'],
+                      'category': p['category'],
+                      'seed': p['seed'],
+                      'overall': 'A' if i % 2 == 0 else 'B',
+                      'dimensions': {
+                          'character_consistency': 'A',
+                          'face_hand_quality': 'Tie',
+                          'prompt_adherence': 'B',
+                          'stray_line_artifacts': 'A',
+                      },
+                  }
+                  for i, p in enumerate(key['pairs'])
+              ],
+          }
+          out_votes = os.path.join(sys.argv[1], 'votes.json')
+          with open(out_votes, 'w', encoding='utf-8') as f:
+              json.dump(votes, f)
+          " "$TMPDIR/run"
+          python3 -m comfy_eval_bench summarize \
+            --votes "$TMPDIR/run/votes.json" \
+            --key "$TMPDIR/run/blind_key.json" \
+            --manifest "$TMPDIR/run/manifest.jsonl" \
+            --out-md "$TMPDIR/run/summary.md" \
+            --out-json "$TMPDIR/run/summary.json"
+          test -s "$TMPDIR/run/blind_eval_board.html"
+          test -s "$TMPDIR/run/summary.md"
+          test -s "$TMPDIR/run/summary.json"
+          rm -rf "$TMPDIR"

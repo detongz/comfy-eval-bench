@@ -1,0 +1,338 @@
+{
+  "1": {
+    "class_type": "CheckpointLoaderSimple",
+    "inputs": {
+      "ckpt_name": "sdxl_anime_base_v1.safetensors"
+    },
+    "_meta": {
+      "title": "Base_Checkpoint"
+    }
+  },
+  "2": {
+    "class_type": "LoraLoader",
+    "inputs": {
+      "model": ["1", 0],
+      "clip": ["1", 1],
+      "lora_name": "char_a_v2.safetensors",
+      "strength_model": 0.75,
+      "strength_clip": 0.55
+    },
+    "_meta": {
+      "title": "CharA_LoRA"
+    }
+  },
+  "3": {
+    "class_type": "LoraLoader",
+    "inputs": {
+      "model": ["2", 0],
+      "clip": ["2", 1],
+      "lora_name": "char_b_v2.safetensors",
+      "strength_model": 0.72,
+      "strength_clip": 0.50
+    },
+    "_meta": {
+      "title": "CharB_LoRA"
+    }
+  },
+  "4": {
+    "class_type": "CLIPTextEncode",
+    "inputs": {
+      "clip": ["3", 1],
+      "text": "clean storyboard panel, two characters conversing in a sunlit studio, crisp linework, balanced composition"
+    },
+    "_meta": {
+      "title": "Global_Positive_Prompt"
+    }
+  },
+  "5": {
+    "class_type": "CLIPTextEncode",
+    "inputs": {
+      "clip": ["3", 1],
+      "text": "char_a_token, short dark hair, navy jacket, confident expression, left side of frame"
+    },
+    "_meta": {
+      "title": "CharA_Regional_Prompt"
+    }
+  },
+  "6": {
+    "class_type": "CLIPTextEncode",
+    "inputs": {
+      "clip": ["3", 1],
+      "text": "char_b_token, shoulder-length auburn hair, cream coat, holding notebook, right side of frame"
+    },
+    "_meta": {
+      "title": "CharB_Regional_Prompt"
+    }
+  },
+  "7": {
+    "class_type": "CLIPTextEncode",
+    "inputs": {
+      "clip": ["3", 1],
+      "text": "extra fingers, fused hands, face bleed, duplicate character, stray ink lines, muddy lineart, blurry, lowres"
+    },
+    "_meta": {
+      "title": "Negative_Prompt"
+    }
+  },
+  "8": {
+    "class_type": "SolidMask",
+    "inputs": {
+      "value": 1.0,
+      "width": 512,
+      "height": 1024
+    },
+    "_meta": {
+      "title": "CharA_Region_Mask"
+    }
+  },
+  "9": {
+    "class_type": "SolidMask",
+    "inputs": {
+      "value": 1.0,
+      "width": 512,
+      "height": 1024
+    },
+    "_meta": {
+      "title": "CharB_Region_Mask"
+    }
+  },
+  "10": {
+    "class_type": "ConditioningSetArea",
+    "inputs": {
+      "conditioning": ["5", 0],
+      "width": 512,
+      "height": 1024,
+      "x": 0,
+      "y": 0,
+      "strength": 0.90
+    },
+    "_meta": {
+      "title": "CharA_Area_Binding"
+    }
+  },
+  "11": {
+    "class_type": "ConditioningSetArea",
+    "inputs": {
+      "conditioning": ["6", 0],
+      "width": 512,
+      "height": 1024,
+      "x": 512,
+      "y": 0,
+      "strength": 0.90
+    },
+    "_meta": {
+      "title": "CharB_Area_Binding"
+    }
+  },
+  "12": {
+    "class_type": "ConditioningSetMask",
+    "inputs": {
+      "conditioning": ["10", 0],
+      "mask": ["8", 0],
+      "strength": 0.85,
+      "set_cond_area": "mask bounds"
+    },
+    "_meta": {
+      "title": "CharA_Mask_Isolation"
+    }
+  },
+  "13": {
+    "class_type": "ConditioningSetMask",
+    "inputs": {
+      "conditioning": ["11", 0],
+      "mask": ["9", 0],
+      "strength": 0.85,
+      "set_cond_area": "mask bounds"
+    },
+    "_meta": {
+      "title": "CharB_Mask_Isolation"
+    }
+  },
+  "14": {
+    "class_type": "ConditioningCombine",
+    "inputs": {
+      "conditioning_1": ["12", 0],
+      "conditioning_2": ["13", 0]
+    },
+    "_meta": {
+      "title": "Combine_Character_Regions"
+    }
+  },
+  "15": {
+    "class_type": "ConditioningCombine",
+    "inputs": {
+      "conditioning_1": ["4", 0],
+      "conditioning_2": ["14", 0]
+    },
+    "_meta": {
+      "title": "Combine_Global_And_Regions"
+    }
+  },
+  "16": {
+    "class_type": "LoadImage",
+    "inputs": {
+      "image": "control_guide_dual_pose.png"
+    },
+    "_meta": {
+      "title": "Control_Guide_Image"
+    }
+  },
+  "17": {
+    "class_type": "ControlNetLoader",
+    "inputs": {
+      "control_net_name": "controlnet_openpose_sdxl_v1.safetensors"
+    },
+    "_meta": {
+      "title": "Primary_ControlNet_Loader"
+    }
+  },
+  "18": {
+    "class_type": "ControlNetApplyAdvanced",
+    "inputs": {
+      "positive": ["15", 0],
+      "negative": ["7", 0],
+      "control_net": ["17", 0],
+      "image": ["16", 0],
+      "strength": 0.72,
+      "start_percent": 0.0,
+      "end_percent": 0.82
+    },
+    "_meta": {
+      "title": "Primary_ControlNet_Apply"
+    }
+  },
+  "19": {
+    "class_type": "EmptyLatentImage",
+    "inputs": {
+      "width": 1024,
+      "height": 1024,
+      "batch_size": 1
+    },
+    "_meta": {
+      "title": "Base_Latent"
+    }
+  },
+  "20": {
+    "class_type": "KSampler",
+    "inputs": {
+      "model": ["3", 0],
+      "positive": ["18", 0],
+      "negative": ["18", 1],
+      "latent_image": ["19", 0],
+      "seed": 1042,
+      "steps": 28,
+      "cfg": 6.5,
+      "sampler_name": "dpmpp_2m_sde",
+      "scheduler": "karras",
+      "denoise": 1.0
+    },
+    "_meta": {
+      "title": "Stage1_Base_KSampler"
+    }
+  },
+  "21": {
+    "class_type": "VAEDecode",
+    "inputs": {
+      "samples": ["20", 0],
+      "vae": ["1", 2]
+    },
+    "_meta": {
+      "title": "Stage1_VAE_Decode"
+    }
+  },
+  "22": {
+    "class_type": "SolidMask",
+    "inputs": {
+      "value": 0.85,
+      "width": 1024,
+      "height": 1024
+    },
+    "_meta": {
+      "title": "Stage2_Detail_Mask"
+    }
+  },
+  "23": {
+    "class_type": "VAEEncode",
+    "inputs": {
+      "pixels": ["21", 0],
+      "vae": ["1", 2]
+    },
+    "_meta": {
+      "title": "Stage2_VAE_Encode"
+    }
+  },
+  "24": {
+    "class_type": "SetLatentNoiseMask",
+    "inputs": {
+      "samples": ["23", 0],
+      "mask": ["22", 0]
+    },
+    "_meta": {
+      "title": "Stage2_FaceDetailer_NoiseMask"
+    }
+  },
+  "25": {
+    "class_type": "KSampler",
+    "inputs": {
+      "model": ["3", 0],
+      "positive": ["15", 0],
+      "negative": ["7", 0],
+      "latent_image": ["24", 0],
+      "seed": 1042,
+      "steps": 14,
+      "cfg": 5.5,
+      "sampler_name": "dpmpp_2m_sde",
+      "scheduler": "karras",
+      "denoise": 0.34
+    },
+    "_meta": {
+      "title": "Stage2_FaceDetailer_KSampler"
+    }
+  },
+  "26": {
+    "class_type": "VAEDecode",
+    "inputs": {
+      "samples": ["25", 0],
+      "vae": ["1", 2]
+    },
+    "_meta": {
+      "title": "Stage2_Final_VAE_Decode"
+    }
+  },
+  "27": {
+    "class_type": "EvalMetadataLogger",
+    "inputs": {
+      "image": ["26", 0],
+      "output_dir": "",
+      "filename_prefix": "dual_char_eval",
+      "seed": 1042,
+      "base_model": "sdxl_anime_base_v1.safetensors",
+      "lora_model_weight": 0.75,
+      "lora_clip_weight": 0.55,
+      "primary_lora_name": "char_a_v2.safetensors",
+      "secondary_lora_name": "char_b_v2.safetensors",
+      "secondary_lora_model_weight": 0.72,
+      "secondary_lora_clip_weight": 0.50,
+      "controlnet_type": "openpose",
+      "controlnet_strength": 0.72,
+      "sampler": "dpmpp_2m_sde",
+      "scheduler": "karras",
+      "steps": 28,
+      "cfg": 6.5,
+      "latency_ms": 0.0
+    },
+    "_meta": {
+      "title": "Eval_Metadata_Logger"
+    }
+  },
+  "28": {
+    "class_type": "SaveImage",
+    "inputs": {
+      "images": ["27", 0],
+      "filename_prefix": "comfy_eval_bench/dual_char_eval"
+    },
+    "_meta": {
+      "title": "Final_Save_Image"
+    }
+  }
+}

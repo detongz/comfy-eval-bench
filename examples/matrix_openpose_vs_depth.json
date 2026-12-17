@@ -1,0 +1,116 @@
+{
+  "experiment_name": "openpose_vs_depth_fixed_seed_v1",
+  "description": "Fixed-seed pairwise comparison of OpenPose vs Depth ControlNet conditioning on a dual-character dual-LoRA + regional mask + Stage-2 detail refinement workflow.",
+  "workflow_template": "../workflows/dual_character_lora_controlnet_eval.json",
+  "seeds": [1042, 2084],
+  "variants": [
+    {
+      "id": "openpose_ctrl",
+      "label": "OpenPose ControlNet (strength 0.72, end 0.82)",
+      "patches": {
+        "@title:Primary_ControlNet_Loader": {
+          "control_net_name": "controlnet_openpose_sdxl_v1.safetensors"
+        },
+        "@title:Primary_ControlNet_Apply": {
+          "strength": 0.72,
+          "start_percent": 0.0,
+          "end_percent": 0.82
+        },
+        "@title:Eval_Metadata_Logger": {
+          "controlnet_type": "openpose",
+          "controlnet_strength": 0.72
+        }
+      }
+    },
+    {
+      "id": "depth_ctrl",
+      "label": "Depth ControlNet (strength 0.68, end 0.78)",
+      "patches": {
+        "@title:Primary_ControlNet_Loader": {
+          "control_net_name": "controlnet_depth_sdxl_v1.safetensors"
+        },
+        "@title:Primary_ControlNet_Apply": {
+          "strength": 0.68,
+          "start_percent": 0.0,
+          "end_percent": 0.78
+        },
+        "@title:Eval_Metadata_Logger": {
+          "controlnet_type": "depth",
+          "controlnet_strength": 0.68
+        }
+      }
+    }
+  ],
+  "cases": [
+    {
+      "id": "portrait_01",
+      "category": "single_portrait",
+      "prompt_summary": "Single-character close-up portrait of Character A with three-quarter head turn.",
+      "patches": {
+        "@title:CharB_LoRA": {
+          "strength_model": 0.0,
+          "strength_clip": 0.0
+        },
+        "@title:Global_Positive_Prompt": {
+          "text": "clean storyboard close-up portrait, dramatic rim light, sharp linework, shallow depth of field"
+        },
+        "@title:CharA_Regional_Prompt": {
+          "text": "char_a_token, short dark hair, navy jacket, calm gaze, three-quarter view"
+        },
+        "@title:CharB_Regional_Prompt": {
+          "text": "minimal neutral background"
+        },
+        "@title:Control_Guide_Image": {
+          "image": "control_guide_portrait_01.png"
+        }
+      }
+    },
+    {
+      "id": "dual_scene_01",
+      "category": "dual_character_interaction",
+      "prompt_summary": "Two characters handing over a sealed folder across a desk with partial arm occlusion.",
+      "patches": {
+        "@title:Global_Positive_Prompt": {
+          "text": "clean manga storyboard panel, two characters exchanging a folder across a desk, distinct silhouettes, natural eye contact"
+        },
+        "@title:Control_Guide_Image": {
+          "image": "control_guide_dual_01.png"
+        }
+      }
+    },
+    {
+      "id": "hand_pose_01",
+      "category": "hand_pose",
+      "prompt_summary": "Mid-shot of Character A holding a drafting pen and pointing at a blueprint.",
+      "patches": {
+        "@title:CharB_LoRA": {
+          "strength_model": 0.0,
+          "strength_clip": 0.0
+        },
+        "@title:Global_Positive_Prompt": {
+          "text": "clean storyboard mid-shot, foreground hand holding drafting pen over blueprint, five distinct fingers, crisp ink lines"
+        },
+        "@title:Control_Guide_Image": {
+          "image": "control_guide_hand_01.png"
+        }
+      }
+    },
+    {
+      "id": "inpaint_face_01",
+      "category": "local_inpaint",
+      "prompt_summary": "Stage-2 localized facial expression fix on Character B while preserving background layout.",
+      "patches": {
+        "@title:Stage2_FaceDetailer_KSampler": {
+          "denoise": 0.38,
+          "steps": 16
+        },
+        "@title:Global_Positive_Prompt": {
+          "text": "clean storyboard panel, subtle surprised expression on right character, consistent facial features, zero stray lines"
+        },
+        "@title:Control_Guide_Image": {
+          "image": "control_guide_inpaint_01.png"
+        }
+      }
+    }
+  ]
+}
