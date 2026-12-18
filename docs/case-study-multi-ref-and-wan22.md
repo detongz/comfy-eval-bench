@@ -1,6 +1,10 @@
 # Case Study: Multi-Reference Dual-Character Locking, Iterative Visual QA & Wan 2.2 I2V Motion Synthesis
 
 > **Showcase Media Attribution & License**: Original character sheets (`DeepSeek Whale Maid` & `Claude Ojou-sama`) © **ZipZipPipe** via [`lmy414/ai-chan-sheets`](https://github.com/lmy414/ai-chan-sheets), licensed under **CC BY-NC-SA 4.0 (Non-Commercial fan art showcase only; excluded from the MIT code license)**. See [`docs/showcase/ai-mascot-sway/ATTRIBUTION.md`](showcase/ai-mascot-sway/ATTRIBUTION.md).
+>
+> **Sway Motion & Pose Reference Inspiration**: Two-beat sway rhythm inspired by the indie game **Drunken Goddess Reflux** (`PUKEY GODDESS SHOT TRICK` / 《酒鬼女神的酒诡》), using a single-frame pose breakdown reference shared by Xiaohongshu creator **奶糖** for non-commercial technical QA study (no original game assets, audio, or source template sketches are redistributed here; background audio mentioned locally was never published and is omitted).
+>
+> **Creator Respect & Takedown Notice**: All gallery renders and GIFs are strictly non-commercial technical QA demonstrations and will be removed or replaced immediately upon request by any referenced creator (ZipZipPipe, the game creators, or 奶糖).
 
 This case study documents a real end-to-end AIGC character-locking and animation workflow—covering measured inference telemetry, a concrete Round 1 -> Round 2 dual-character visual QA failure and fix, and a quantitative comparison between pose-locked 2-beat loops and `Wan 2.2 I2V` continuous motion synthesis. These exact failure modes motivate the regression testing and blind-review architecture in **`comfy-eval-bench`**.
 
@@ -84,3 +88,5 @@ The bugs surfaced in this real pipeline directly mirror why ad-hoc eyeballing fa
 ---
 
 *Attribution reminder: Showcase media in `docs/showcase/ai-mascot-sway/` depicts fan-art character designs © ZipZipPipe (`lmy414/ai-chan-sheets`), CC BY-NC-SA 4.0 Non-Commercial only, excluded from this repository's MIT code license.*
+
+*Motion & pose reference note: Two-beat sway rhythm inspired by **Drunken Goddess Reflux** (`PUKEY GODDESS SHOT TRICK` / 《酒鬼女神的酒诡》) with a single-frame pose breakdown reference shared by Xiaohongshu creator **奶糖**; no original game assets, audio, or source template sketches are redistributed. All gallery renders and GIFs are strictly non-commercial technical QA demonstrations and will be removed or replaced immediately upon request by any referenced creator (ZipZipPipe, the game creators, or 奶糖).*
