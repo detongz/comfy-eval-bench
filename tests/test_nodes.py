@@ -135,7 +135,7 @@ class TestEvalMetadataLoggerNode(unittest.TestCase):
 
         for expected in (
             'name = "comfy-eval-bench"',
-            'version = "0.1.0"',
+            'version = "0.2.0"',
             'license = {text = "MIT"}',
             'Repository = "https://github.com/detongz/comfy-eval-bench"',
             "[tool.comfy]",
@@ -152,13 +152,19 @@ class TestEvalMetadataLoggerNode(unittest.TestCase):
         if tomllib is not None:
             parsed = tomllib.loads(text)
             self.assertEqual(parsed["project"]["name"], "comfy-eval-bench")
-            self.assertEqual(parsed["project"]["version"], "0.1.0")
+            self.assertEqual(parsed["project"]["version"], "0.2.0")
             self.assertEqual(parsed["tool"]["comfy"]["PublisherId"], "detongz")
 
         for rel_asset in (
             "docs/assets/icon.svg",
             "docs/assets/pipeline-architecture.svg",
             "docs/assets/blind-eval-board-preview.png",
+            "docs/case-study-multi-ref-and-wan22.md",
+            "docs/showcase/ai-mascot-sway/ATTRIBUTION.md",
+            "docs/showcase/ai-mascot-sway/duo-canonical-sway.gif",
+            "docs/showcase/ai-mascot-sway/round1-qa-failure-analysis.jpg",
+            "docs/showcase/ai-mascot-sway/round2-qa-verified.jpg",
+            "docs/showcase/ai-mascot-sway/wan22-i2v-comparison.jpg",
         ):
             asset_path = os.path.join(repo_root, rel_asset)
             self.assertTrue(os.path.isfile(asset_path), "Missing asset: {}".format(rel_asset))

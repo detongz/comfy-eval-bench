@@ -80,6 +80,6 @@ Turning a working ComfyUI graph into a reliable multi-user generation service re
 - **Bounded Queue Concurrency**: Cap in-flight ComfyUI executions per GPU (`concurrency=1` per card for high-res dual-stage SDXL/Flux pipelines) and scale horizontally via stateless workers pulling from a priority queue.
 
 ### 4.4 FP8 / INT8 Quantization Trade-offs / 量化权衡
-- **FP8 (E4M3 / E5M2)** on Hopper/Ada GPUs (e.g., H200 / L40S / RTX 4090): Cuts UNet VRAM footprint roughly in half and improves throughput with minimal visual degradation on modern checkpoints; always keep **VAE in FP32/BF16** to prevent color banding or NaN blacks.
+- **FP8 (E4M3 / E5M2)** on Hopper/Ada GPUs (e.g., H100 / L40S / RTX 4090): Cuts UNet VRAM footprint roughly in half and improves throughput with minimal visual degradation on modern checkpoints; always keep **VAE in FP32/BF16** to prevent color banding or NaN blacks.
 - **INT8 / NF4**: Useful on constrained 16–24 GB cards, but can amplify fine lineart jitter and subtle facial drift when stacking multiple LoRAs.
 - **Verification Gate**: Treat quantization changes identically to ControlNet changes—run fixed-seed `BF16/FP16` vs `FP8` pairs through `comfy-eval-bench board` and verify both `Stray-Line Artifacts` win-rate parity and P95 latency gain before promoting to production.

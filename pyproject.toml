@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "comfy-eval-bench"
-version = "0.1.0"
+version = "0.2.0"
 description = "ComfyUI custom node (EvalMetadataLogger), fixed-seed batch evaluation runner, and local HTML pairwise blind-review board for LoRA & ControlNet workflows."
 readme = "README.md"
 # Full license text is located in LICENSE

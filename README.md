@@ -1,7 +1,7 @@
 # comfy-eval-bench
 
 [![CI](https://github.com/detongz/comfy-eval-bench/actions/workflows/ci.yml/badge.svg)](https://github.com/detongz/comfy-eval-bench/actions/workflows/ci.yml)
-[![Release v0.1.0](https://img.shields.io/badge/Release-v0.1.0-059669.svg)](https://github.com/detongz/comfy-eval-bench/releases/tag/v0.1.0)
+[![Release v0.2.0](https://img.shields.io/badge/Release-v0.2.0-059669.svg)](https://github.com/detongz/comfy-eval-bench/releases/tag/v0.2.0)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 [![Python 3.8+](https://img.shields.io/badge/Python-3.8%2B-3776AB.svg)](pyproject.toml)
 
@@ -9,15 +9,33 @@ A zero-dependency Python 3.8+ evaluation toolkit and ComfyUI custom node for **f
 
 Built to solve a recurring production problem in AI visual pipelines (such as multi-character storyboard generation): replacing subjective "looks fine to me" eyeballing with repeatable fixed-seed experiment matrices, structured JSON sidecar logging, blinded human evaluation, and win-rate / latency reporting.
 
+## Real Dual-Character & Wan 2.2 I2V Case Study
+
+See the full engineering write-up with measured latency/VRAM telemetry and Round 1 -> Round 2 QA analysis in **[`docs/case-study-multi-ref-and-wan22.md`](docs/case-study-multi-ref-and-wan22.md)**.
+
+| Canonical Dual-Character 120 BPM Loop | 2-Beat Pose-Locked Sway vs. `Wan 2.2 I2V` (5s) |
+| :---: | :---: |
+| <img src="docs/showcase/ai-mascot-sway/duo-canonical-sway.gif" alt="Dual-character canonical 120 BPM sway loop" width="280" /> | <img src="docs/showcase/ai-mascot-sway/wan22-i2v-comparison.jpg" alt="2-beat sway vs Wan 2.2 I2V 5-second comparison grid" width="520" /> |
+
+| Round 1 Visual QA (Arm Mirror Desync & Cropped Feet on `duo-canonical_R`) | Round 2 QA Verified (`FLIP_DUO_INPLACE` + Pose Lock Fix) |
+| :---: | :---: |
+| <img src="docs/showcase/ai-mascot-sway/round1-qa-failure-analysis.jpg" alt="Round 1 visual QA failure analysis contact sheet" width="400" /> | <img src="docs/showcase/ai-mascot-sway/round2-qa-verified.jpg" alt="Round 2 visual QA verified contact sheet" width="400" /> |
+
+- **Multi-reference character locking (`Qwen-Image 2.1` int8, `1024×1024`, `30–32 steps`, `cfg=4.5`)**: `15.4–32.1s/frame` latency, `18,920–21,560 MiB` peak VRAM across solo and dual-character poses.
+- **Visual QA failure -> fix**: Round 1 caught arm mirror desync and cropped feet/skirt proportions on `duo-canonical_R`; Round 2 resolved both via `FLIP_DUO_INPLACE` per-character horizontal flip guidance + pose lock (`18.7s`, `18,944 MiB` peak VRAM).
+- **Motion synthesis trade-off**: Deterministic `512×512` `20f @ 50ms` (`120 BPM`) pose-locked loop vs. `Wan 2.2 I2V` (`512×512`, `81f @ 16fps`, `84.0s`, `20,980 MiB` peak VRAM) with continuous hair & whale-tail secondary motion.
+
+> **Showcase Media Attribution (Non-Commercial)**: Character sheets (`DeepSeek Whale Maid` & `Claude Ojou-sama`) © **ZipZipPipe** via `lmy414/ai-chan-sheets`, licensed under **CC BY-NC-SA 4.0 (Non-Commercial fan art showcase only; excluded from the MIT code license)**. See [`docs/showcase/ai-mascot-sway/ATTRIBUTION.md`](docs/showcase/ai-mascot-sway/ATTRIBUTION.md).
+
 ## Pipeline Architecture
 
 ![comfy-eval-bench Pipeline Architecture](docs/assets/pipeline-architecture.svg)
 
-## Pairwise Blind Review Board Preview
+## Pairwise Blind Review Board Preview (CLI `--mock` Demo)
 
-![Blind A/B Evaluation Board — Zero-GPU synthetic --mock demo preview](docs/assets/blind-eval-board-preview.png)
+![Blind A/B Evaluation Board — Zero-GPU synthetic --mock CLI demo preview](docs/assets/blind-eval-board-preview.png)
 
-> **Zero-GPU synthetic `--mock` demo preview**: Captured directly from `blind_eval_board.html` generated via `python3 -m comfy_eval_bench run --mock` and `python3 -m comfy_eval_bench board`. Synthetic SVG placeholders verify the side-by-side blinded layout, 4-dimension rubric controls, `A / T / B / F` keyboard shortcuts, and zero variant-label leakage without requiring a live GPU backend.
+> **Zero-GPU synthetic `--mock` CLI demo preview**: Captured directly from `blind_eval_board.html` generated via `python3 -m comfy_eval_bench run --mock` and `python3 -m comfy_eval_bench board`. Synthetic SVG placeholders verify the side-by-side blinded layout, 4-dimension rubric controls, `A / T / B / F` keyboard shortcuts, and zero variant-label leakage without requiring a live GPU backend.
 
 ## Key Components
 
@@ -51,7 +69,7 @@ Built to solve a recurring production problem in AI visual pipelines (such as mu
   git clone https://github.com/detongz/comfy-eval-bench.git
   ```
   Restart ComfyUI; **`Eval Metadata Logger (comfy-eval-bench)`** appears under `evaluation/comfy-eval-bench`.
-- **Pre-packaged Workflow Assets (`v0.1.0`)**: Download both workflow JSONs directly from the [`v0.1.0` GitHub Release](https://github.com/detongz/comfy-eval-bench/releases/tag/v0.1.0).
+- **Pre-packaged Workflow Assets (`v0.2.0`)**: Download both workflow JSONs directly from the [`v0.2.0` GitHub Release](https://github.com/detongz/comfy-eval-bench/releases/tag/v0.2.0).
 
 ## Quickstart (Zero-GPU `--mock` Demo)
 
@@ -124,6 +142,7 @@ Both reference workflows share identical 28-node, 40-edge topology (verified in 
 - **ComfyUI API `/prompt` Workflow**: [`workflows/dual_character_lora_controlnet_eval.json`](workflows/dual_character_lora_controlnet_eval.json) — Parameterized API-format template consumed by `python3 -m comfy_eval_bench run`.
 - **Example Experiment Matrix**: [`examples/matrix_openpose_vs_depth.json`](examples/matrix_openpose_vs_depth.json) — Ready-to-run fixed-seed matrix covering all four evaluation categories.
 - **Engineering Design Notes**: [`docs/workflow-design.md`](docs/workflow-design.md) — Bilingual (English / 中文) notes on LoRA weight decoupling, regional mask isolation, OpenPose vs Depth trade-offs, and productionization (workflow versioning, async task lifecycle, resident base-model + LRU LoRA VRAM governance, and FP8/INT8 quantization).
+- **Real Pipeline Case Study**: [`docs/case-study-multi-ref-and-wan22.md`](docs/case-study-multi-ref-and-wan22.md) — Measured `Qwen-Image 2.1` int8 multi-reference dual-character locking, Round 1 -> Round 2 visual QA failure/fix (`FLIP_DUO_INPLACE`), and `Wan 2.2 I2V` motion comparison.
 
 ## Running Tests
 
@@ -138,4 +157,5 @@ python3 -m unittest discover -s tests -v
 
 ## License
 
-[MIT](LICENSE) — Copyright (c) 2026 Detong Zhang
+- **Code, Custom Node, Workflows & Docs**: [MIT](LICENSE) — Copyright (c) 2026 Detong Zhang
+- **Showcase Media (`docs/showcase/ai-mascot-sway/`)**: Original character sheets © **ZipZipPipe** (`lmy414/ai-chan-sheets`), **CC BY-NC-SA 4.0** (Non-Commercial fan art showcase only; excluded from the MIT license — see [`docs/showcase/ai-mascot-sway/ATTRIBUTION.md`](docs/showcase/ai-mascot-sway/ATTRIBUTION.md)).
