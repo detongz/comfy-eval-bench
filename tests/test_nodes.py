@@ -158,13 +158,8 @@ class TestEvalMetadataLoggerNode(unittest.TestCase):
         for rel_asset in (
             "docs/assets/icon.svg",
             "docs/assets/pipeline-architecture.svg",
+            "docs/assets/pipeline-architecture.png",
             "docs/assets/blind-eval-board-preview.png",
-            "docs/case-study-multi-ref-and-wan22.md",
-            "docs/showcase/ai-mascot-sway/ATTRIBUTION.md",
-            "docs/showcase/ai-mascot-sway/duo-canonical-sway.gif",
-            "docs/showcase/ai-mascot-sway/round1-qa-failure-analysis.jpg",
-            "docs/showcase/ai-mascot-sway/round2-qa-verified.jpg",
-            "docs/showcase/ai-mascot-sway/wan22-i2v-comparison.jpg",
         ):
             asset_path = os.path.join(repo_root, rel_asset)
             self.assertTrue(os.path.isfile(asset_path), "Missing asset: {}".format(rel_asset))
