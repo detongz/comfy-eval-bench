@@ -131,6 +131,33 @@ Both reference workflows share identical 28-node, 40-edge topology (verified in 
 python3 -m unittest discover -s tests -v
 ```
 
+## Hybrid ComfyUI + Cloud Video API Quickstart (ComfyUI Video API Workflows)
+
+In production storyboard and short-video pipelines, teams often split generation into two stages so GPU budgets and API spend stay predictable:
+
+1. **Stage 1 — Local ComfyUI Keyframe Lock (`comfy-eval-bench`)**: Use fixed-seed LoRA & ControlNet regression runs + the local blind-review board (`blind_eval_board.html`) to approve character identity, hand pose, and composition keyframes before paying for video synthesis.
+2. **Stage 2 — Cloud Video API Animation (I2V / R2V)**: Feed approved keyframes into hosted video APIs depending on billing model, duration, and protocol needs:
+
+| Cloud Video Family | Example Model ID | Billing Unit | Submit / Poll Contract | Key Integration Note |
+| --- | --- | --- | --- | --- |
+| **ByteDance Seedance 2.5** | `dreamina-seedance-2-5-260628` | Per 1M video tokens | `POST /v1/video/generate` → `GET /v1/video/tasks/{task_id}` | 4–30s; 480p/720p/1080p/4K; check actual `usage.cost_usd` after completion |
+| **Kuaishou Kling 4.0** | `kling-v4` / `kling-v4-flash` | Per output second | `POST /v1/video/generate` → `GET /v1/video/tasks/{task_id}` | Fixed per-second rate; audio and silent tiers share the same list rate |
+| **Alibaba Wan 3.0** | `wan3.0-video` | Per output second | `POST /api/v1/services/aigc/video-generation/video-synthesis` → `GET /api/v1/tasks/{task_id}` | DashScope-native paths — set base URL to `https://api.hop-base.com` **without `/v1`** (avoid `/v1/api/v1/...` `404`) |
+
+> **Zero Fabricated Metrics**: This repository does not include live cloud video quality scores, latency claims, or synthetic cross-model rankings. Compare live USD list prices and generate copy-ready payloads with [**video-api-arena**](https://detongz.github.io/video-api-arena/) and estimate monthly spend with [**video-api-cost-calculator**](https://detongz.github.io/video-api-cost-calculator/) (both synced directly from `https://api.hop-base.com/api/v1/models/pricing`).
+
+## Open-Source Gateway & Video Developer Toolkit
+
+| Repo | Purpose |
+| --- | --- |
+| [**comfy-eval-bench**](https://github.com/detongz/comfy-eval-bench) | ComfyUI custom node, fixed-seed LoRA/ControlNet batch runner & pairwise blind-review board |
+| [**video-api-arena**](https://github.com/detongz/video-api-arena) ([Live App](https://detongz.github.io/video-api-arena/)) | Side-by-side spec, cost & payload comparator + BYOK blind A/B runner (38 live video models) |
+| [**video-api-cost-calculator**](https://github.com/detongz/video-api-cost-calculator) ([Live App](https://detongz.github.io/video-api-cost-calculator/)) | Interactive AI Video API cost calculator & zero-dep Python CLI (38 live models) |
+| [**hopbase-api-skill**](https://github.com/detongz/hopbase-api-skill) | Installable `SKILL.md` + portable `plugin.json` for Claude Code, Codex CLI, Cursor & OpenCode |
+| [**llm-gateway-429-bench**](https://github.com/detongz/llm-gateway-429-bench) | Zero-dep CLI to verify LLM gateway TTFT, SSE streaming & 429 failover |
+
+Also see [**comfy-gpu-worker**](https://github.com/detongz/comfy-gpu-worker) for VRAM-aware ComfyUI GPU worker pool scheduling & LRU LoRA affinity routing.
+
 ## Scope & Transparency Note
 
 - This repository ships with a `--mock` synthetic SVG generator so anyone (and GitHub Actions CI) can verify workflow patching, sidecar logging, deterministic blind shuffling, and report aggregation without a GPU.
