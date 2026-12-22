@@ -33,6 +33,16 @@ class TestEvalPipelineEndToEnd(unittest.TestCase):
                 self.assertTrue(rec["synthetic"])
                 self.assertTrue(os.path.isfile(os.path.join(tmpdir, rec["image_path"])))
                 self.assertTrue(os.path.isfile(os.path.join(tmpdir, rec["sidecar_path"])))
+                self.assertFalse(os.path.isabs(rec["sidecar_path"]))
+                self.assertTrue(rec["sidecar_path"].startswith("sidecars" + os.sep))
+                patched_wf_path = os.path.join(tmpdir, rec["patched_workflow_path"])
+                with open(patched_wf_path, "r", encoding="utf-8") as wf_fh:
+                    patched_wf = json.load(wf_fh)
+                for node in patched_wf.values():
+                    if node.get("class_type") == "EvalMetadataLogger":
+                        wf_out_dir = node["inputs"]["output_dir"]
+                        self.assertFalse(os.path.isabs(wf_out_dir))
+                        self.assertNotIn("..", wf_out_dir)
                 # Ensure mock SVG does not leak variant IDs onto blind preview
                 with open(os.path.join(tmpdir, rec["image_path"]), "r", encoding="utf-8") as f:
                     svg = f.read()

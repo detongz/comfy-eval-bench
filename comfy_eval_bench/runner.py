@@ -17,7 +17,7 @@ from comfy_eval_bench.workflow import (
     extract_eval_summary_fields,
     load_workflow_template,
 )
-from comfy_eval_nodes import EvalMetadataLogger, collect_vram_metrics
+from comfy_eval_nodes import collect_vram_metrics, write_eval_metadata_sidecar
 
 
 class ComfyAPIError(RuntimeError):
@@ -366,7 +366,6 @@ def run_matrix(
     default_seeds: List[int] = [int(s) for s in config.get("seeds", [1042])]
 
     client = None if mock else ComfyAPIClient(server_url=server_url)
-    eval_logger = EvalMetadataLogger()
 
     total_planned = 0
     succeeded = 0
@@ -407,7 +406,7 @@ def run_matrix(
                     case_patches=case_patches,
                     variant_patches=variant_patches,
                     eval_metadata={
-                        "output_dir": sidecars_dir,
+                        "output_dir": "comfy_eval_bench",
                         "filename_prefix": prefix,
                         "variant_id": variant_id,
                         "case_id": case_id,
@@ -458,9 +457,9 @@ def run_matrix(
                                 2,
                             )
 
-                            _, sidecar_abs, _ = eval_logger.log_metadata(
+                            _, sidecar_abs, _ = write_eval_metadata_sidecar(
                                 image=None,
-                                output_dir=sidecars_dir,
+                                output_dir="sidecars",
                                 filename_prefix=prefix,
                                 seed=seed,
                                 base_model=str(params.get("base_model", "")),
@@ -485,8 +484,11 @@ def run_matrix(
                                 case_id=case_id,
                                 category=category,
                                 notes="MOCK SYNTHETIC SAMPLE (generated with --mock, no GPU/ComfyUI server)",
+                                base_output_dir=out_dir_abs,
                             )
-                            sidecar_rel = os.path.relpath(sidecar_abs, out_dir_abs)
+                            sidecar_rel = os.path.relpath(
+                                sidecar_abs, os.path.realpath(out_dir_abs)
+                            )
                             run_succeeded = True
                             break
                         else:
@@ -511,9 +513,9 @@ def run_matrix(
                                 handle.write(img_bytes)
 
                             latency_ms = round((time.monotonic() - started) * 1000.0, 2)
-                            _, sidecar_abs, _ = eval_logger.log_metadata(
+                            _, sidecar_abs, _ = write_eval_metadata_sidecar(
                                 image=None,
-                                output_dir=sidecars_dir,
+                                output_dir="sidecars",
                                 filename_prefix=prefix,
                                 seed=seed,
                                 base_model=str(params.get("base_model", "")),
@@ -538,8 +540,11 @@ def run_matrix(
                                 case_id=case_id,
                                 category=category,
                                 notes="Live ComfyUI run prompt_id={}".format(prompt_id),
+                                base_output_dir=out_dir_abs,
                             )
-                            sidecar_rel = os.path.relpath(sidecar_abs, out_dir_abs)
+                            sidecar_rel = os.path.relpath(
+                                sidecar_abs, os.path.realpath(out_dir_abs)
+                            )
                             run_succeeded = True
                             break
                     except Exception as exc:

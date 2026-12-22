@@ -23,7 +23,7 @@ Built to solve a recurring production problem in AI visual pipelines (such as mu
 
 1. **ComfyUI Custom Node (`comfy_eval_nodes.py` + `__init__.py` + `pyproject.toml`)**
    - Installable into `ComfyUI/custom_nodes/comfy-eval-bench` (ships with `[tool.comfy]` ComfyUI Registry / Manager metadata).
-   - `EvalMetadataLogger` passes the `IMAGE` payload through untouched while writing a `.eval.json` sidecar beside outputs with `seed`, `base_model`, decoupled `lora_model_weight` / `lora_clip_weight`, `controlnet_type`, `controlnet_strength`, `sampler`, `scheduler`, `steps`, `cfg`, `latency_ms`, and optional CUDA/MPS peak VRAM (gracefully degrading when `torch` or a GPU is unavailable).
+   - `EvalMetadataLogger` passes the `IMAGE` payload through untouched while writing a `.eval.json` sidecar inside ComfyUI's output directory (or a safe relative `output_dir` subfolder; absolute paths, `..` traversal, and escaping symlinks are rejected) with `seed`, `base_model`, decoupled `lora_model_weight` / `lora_clip_weight`, `controlnet_type`, `controlnet_strength`, `sampler`, `scheduler`, `steps`, `cfg`, `latency_ms`, and optional CUDA/MPS peak VRAM (gracefully degrading when `torch` or a GPU is unavailable).
 2. **Headless Batch Matrix Runner (`python3 -m comfy_eval_bench run`)**
    - Parameterizes API-format ComfyUI workflows by node ID, `@title:<NodeTitle>`, or `@class:<ClassType>`.
    - Evaluates fixed-seed matrices across 4 structured categories: `single_portrait`, `dual_character_interaction`, `hand_pose`, and `local_inpaint`.
