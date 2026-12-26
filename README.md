@@ -221,7 +221,7 @@ For Wan, use the DashScope route `POST /api/v1/services/aigc/video-generation/vi
 2. When `POST /v1/video/generate` returns, save Seedance's `task.id` with the run, case, seed and chosen file. After a timeout, poll that same ID with `GET /v1/video/tasks/{task_id}`. If you got no ID, inspect `GET /v1/video/tasks` and reconcile before resubmitting. On a shared account, even a single new task could belong to a teammate.
 3. Match the final [task response](https://hop-base.com/en/docs/api-reference/video-task) to Usage. Use the top-level `usage.cost_usd` as the final USD amount. Three polls of the same task count once. Leave missing costs pending. Track an intentional second take under its own ID.
 
-**Optional cloud step.** [Create a HopBase account](https://api.hop-base.com/login?tab=register&inv=d8cb8ays&utm_source=github&utm_medium=readme&utm_campaign=comfy_keyframe_review&utm_content=first_frame). Review the terms (Check Terms) and tick the box if you agree, then choose Google or GitHub. These are partner links. I may earn a commission on qualifying purchases at no extra cost to you.
+**Optional cloud step.** [Create a HopBase account](https://api.hop-base.com/login?tab=register&inv=d8cb8ays&utm_source=github&utm_medium=readme&utm_campaign=comfy_keyframe_review&utm_content=first_frame). On Create account, enter your email and the six-digit verification code. Review the terms and check the box if you agree, then select Next. These are partner links. I may earn a commission on qualifying purchases at no extra cost to you.
 
 [Backup registration link](https://api.hop-base.com/login?tab=register&inv=d8cb8ays) (same referral code, no campaign tags).
 
