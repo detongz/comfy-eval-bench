@@ -133,26 +133,101 @@ python3 -m unittest discover -s tests -v
 
 ## Hybrid ComfyUI + Cloud Video API Quickstart (ComfyUI Video API Workflows)
 
-In production storyboard and short-video pipelines, teams often split generation into two stages so GPU budgets and API spend stay predictable:
+### Which frame won the blind review?
 
-1. **Stage 1 — Local ComfyUI Keyframe Lock (`comfy-eval-bench`)**: Use fixed-seed LoRA & ControlNet regression runs + the local blind-review board (`blind_eval_board.html`) to approve character identity, hand pose, and composition keyframes before paying for video synthesis.
-2. **Stage 2 — Cloud Video API Animation (I2V / R2V)**: Feed approved keyframes into hosted video APIs depending on billing model, duration, and protocol needs:
+A is always the left image and B is always the right. The variant behind A can change with each pair. After voting, each reviewer clicks **Export JSON**. Save one reviewer's `blind_eval_votes.json` beside `blind_key.json` from that exact run. Keep the key private until voting ends. A rerun can reuse pair IDs.
 
-| Cloud Video Family | Example Model ID | Billing Unit | Submit / Poll Contract | Key Integration Note |
-| --- | --- | --- | --- | --- |
-| **ByteDance Seedance 2.5** | `dreamina-seedance-2-5-260628` | Per 1M video tokens | `POST /v1/video/generate` → `GET /v1/video/tasks/{task_id}` | 4–30s; 480p/720p/1080p/4K; check actual `usage.cost_usd` after completion |
-| **Kuaishou Kling 4.0** | `kling-v4` / `kling-v4-flash` | Per output second | `POST /v1/video/generate` → `GET /v1/video/tasks/{task_id}` | Fixed per-second rate; audio and silent tiers share the same list rate |
-| **Alibaba Wan 3.0** | `wan3.0-video` | Per output second | `POST /api/v1/services/aigc/video-generation/video-synthesis` → `GET /api/v1/tasks/{task_id}` | DashScope-native paths — set base URL to `https://api.hop-base.com` **without `/v1`** (avoid `/v1/api/v1/...` `404`) |
+Run this from the repo root after the mock demo. It reads two local files and lists candidates. No upload or API key is needed.
 
-> **Zero Fabricated Metrics**: This repository does not include live cloud video quality scores, latency claims, or synthetic cross-model rankings. Compare live USD list prices and generate copy-ready payloads with [**video-api-arena**](https://detongz.github.io/video-api-arena/) and estimate monthly spend with [**video-api-cost-calculator**](https://detongz.github.io/video-api-cost-calculator/) (both synced directly from `https://api.hop-base.com/api/v1/models/pricing`).
+```bash
+python3 - <<'PY'
+import json
+from pathlib import Path
+
+folder = Path("runs/mock_demo")
+
+def read(name):
+    raw = (folder / name).read_bytes()
+    return json.loads(raw)
+
+key = read("blind_key.json")
+data = read("blind_eval_votes.json")
+meta = key["meta"]
+checks = ("experiment_name", "is_mock")
+for k in checks:
+    if data[k] != meta[k]:
+        raise SystemExit("Wrong run")
+
+pairs = {
+    p["pair_id"]: p
+    for p in key["pairs"]
+}
+sides = dict(A="left_image",
+             B="right_image")
+picks = set()
+for v in data["votes"]:
+    p = pairs[v["pair_id"]]
+    case = p["case_id"]
+    seed = p["seed"]
+    vote = v["case_id"], v["seed"]
+    if vote != (case, seed):
+        raise SystemExit("Wrong pair")
+    side = sides.get(v["overall"])
+    if side:
+        picks.add((*vote, p[side]))
+
+if data["is_mock"]:
+    print("Mock only")
+else:
+    print("Review before use")
+for case, seed, path in sorted(picks):
+    print(case, seed, folder / path)
+PY
+```
+
+**Quick check.** In the demo, vote B on one pair and Tie on another, then export. With only those two votes, expect one path, the right image from the first pair. A tie, **Both Fail**, or an unreviewed pair contributes no path. Each win gives you a candidate for visual inspection. The demo SVGs are placeholders. Keep them local.
+
+### Check the first frame and the first charge
+
+For a real run, point `folder` to the directory with that run's manifest, key and votes. Choose one approved image you have permission to share. The board never submits it for you.
+
+| HopBase model | Where the first frame goes |
+| --- | --- |
+| [Seedance 2.5](https://hop-base.com/en/docs/media/seedance) (e.g. `dreamina-seedance-2-5-260628`) | `content[]` image item with `role: "first_frame"` |
+| [Kling 4.0](https://hop-base.com/en/docs/media/kling) (`kling-v4`) | `images[]` item with `usage: "first_frame"` |
+| [Wan 3.0](https://hop-base.com/en/docs/media/bailian) (`wan3.0-video`) | `input.media[]` item with `type: "first_frame"` |
+
+Seedance and Kling use `POST /v1/video/generate` and `GET /v1/video/tasks/{task_id}`. Seedance 2.5 bills by video tokens and Kling 4.0 by output seconds.
+
+For Wan, use the DashScope route `POST /api/v1/services/aigc/video-generation/video-synthesis` and poll `GET /api/v1/tasks/{task_id}` from `https://api.hop-base.com` without appending `/v1` to the base.
+
+**Seedance example.** A local path such as `runs/live/frame.png` won't work as a remote URL. For a PNG that meets the linked media requirements, put its base64 data inside `image_url.url`. Here's just the `content[]` item, with a placeholder.
+
+```json
+{
+  "type": "image_url",
+  "role": "first_frame",
+  "image_url": {
+    "url": "data:image/png;base64,..."
+  }
+}
+```
+
+1. Before any paid run, check model access, your key group's rate, the minimum top-up, fees and credited balance. A completed take can cost money even if the editor rejects it.
+2. When `POST /v1/video/generate` returns, save Seedance's `task.id` with the run, case, seed and chosen file. After a timeout, poll that same ID with `GET /v1/video/tasks/{task_id}`. If you got no ID, inspect `GET /v1/video/tasks` and reconcile before resubmitting. On a shared account, even a single new task could belong to a teammate.
+3. Match the final [task response](https://hop-base.com/en/docs/api-reference/video-task) to Usage. Use the top-level `usage.cost_usd` as the final USD amount. Three polls of the same task count once. Leave missing costs pending. Track an intentional second take under its own ID.
+
+**Optional cloud step.** [Create a HopBase account](https://api.hop-base.com/login?tab=register&inv=d8cb8ays&utm_source=github&utm_medium=readme&utm_campaign=comfy_keyframe_review&utm_content=first_frame). Review the terms and check the box if you agree, then choose Google or GitHub. These are partner links. I may earn a commission on qualifying purchases at no extra cost to you.
+
+[Backup registration link](https://api.hop-base.com/login?tab=register&inv=d8cb8ays) (same referral code, no campaign tags).
 
 ## Open-Source Gateway & Video Developer Toolkit
 
 | Repo | Purpose |
 | --- | --- |
 | [**comfy-eval-bench**](https://github.com/detongz/comfy-eval-bench) | ComfyUI custom node, fixed-seed LoRA/ControlNet batch runner & pairwise blind-review board |
-| [**video-api-arena**](https://github.com/detongz/video-api-arena) ([Live App](https://detongz.github.io/video-api-arena/)) | Side-by-side spec, cost & payload comparator + BYOK blind A/B runner (38 live video models) |
-| [**video-api-cost-calculator**](https://github.com/detongz/video-api-cost-calculator) ([Live App](https://detongz.github.io/video-api-cost-calculator/)) | Interactive AI Video API cost calculator & zero-dep Python CLI (38 live models) |
+| [**video-api-arena**](https://github.com/detongz/video-api-arena) ([Live App](https://detongz.github.io/video-api-arena/)) | Side-by-side spec, cost & payload comparator + BYOK blind A/B runner |
+| [**video-api-cost-calculator**](https://github.com/detongz/video-api-cost-calculator) ([Live App](https://detongz.github.io/video-api-cost-calculator/)) | Interactive AI Video API cost calculator & zero-dep Python CLI |
 | [**hopbase-api-skill**](https://github.com/detongz/hopbase-api-skill) | Installable `SKILL.md` + portable `plugin.json` for Claude Code, Codex CLI, Cursor & OpenCode |
 | [**llm-gateway-429-bench**](https://github.com/detongz/llm-gateway-429-bench) | Zero-dep CLI to verify LLM gateway TTFT, SSE streaming & 429 failover |
 
