@@ -11,6 +11,8 @@ For a storyboard, compare the same seeds, pick frames without seeing the workflo
 
 **Turning five selected frames into video?** [Check how many retakes fit your budget](https://detongz.github.io/video-api-cost-calculator/?models=dreamina-seedance-2-5-260628&tiers=720p_no_ref&sec=5&clips=5&utm_source=github&utm_medium=readme&utm_campaign=comfy_keyframe_review&utm_content=budget_check#approved-cost). The example starts with one five-second Seedance 2.5 take per frame at 720p, without a reference video. Set the clip count to 10 to try two takes per frame. The calculator uses list rates and needs no images or API key.
 
+**Out of plan credits?** [See whether $35 covers ten 1080p takes and two retakes](https://detongz.github.io/video-api-cost-calculator/?example=overage35&utm_source=github&utm_medium=readme&utm_campaign=comfy_keyframe_review&utm_content=overage_1080p#approved-cost). The example uses five-second, text-only Seedance 2.5 generations at an assumed 243,000 tokens each. For image-guided work, replace that estimate with your measured usage. The calculator includes an optional HopBase referral link.
+
 ## Pipeline Architecture
 
 ![comfy-eval-bench Pipeline Architecture](docs/assets/pipeline-architecture.svg)
